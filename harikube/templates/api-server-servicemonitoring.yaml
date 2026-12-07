@@ -14,19 +14,15 @@ spec:
     port: metrics
     scheme: https
     tlsConfig:
+      # The api-server serves the shared control-plane apiserver cert
+      # (/data/pki/apiserver.crt, issuer CN=kubernetes) from the harikube-certs
+      # secret. Verify against that CA and the shared service name.
       ca:
         secret:
-          key: ca.crt
-          name: harikube-api-server-crt
-      cert:
-        secret:
-          key: tls.crt
-          name: harikube-api-server-crt
+          key: server-ca.crt
+          name: harikube-certs
       insecureSkipVerify: false
-      keySecret:
-        key: tls.key
-        name: harikube-api-server-crt
-      serverName: harikube-api-server-svc.{{ .Release.Namespace }}.svc
+      serverName: harikube.{{ .Release.Namespace }}.svc
   selector:
     matchLabels:
     {{- with .Values.apiServer.podLabels }}

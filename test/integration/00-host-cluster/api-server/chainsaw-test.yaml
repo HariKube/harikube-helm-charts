@@ -22,19 +22,17 @@ spec:
 
           # Forward the apiServer pod port 8443 to a local ephemeral port and curl /readyz
           LOCAL_PORT=18443
-          SAN_HOST=harikube-api-server-svc
+          SAN_HOST=harikube
           kubectl -n harikube port-forward "pod/$POD" ${LOCAL_PORT}:8443 >/tmp/port-forward.log 2>&1 &
           PF_PID=$!
           CA_FILE="$(mktemp)"
           trap 'rm -f "$CA_FILE"; kill $PF_PID 2>/dev/null || true' EXIT
 
-          # Extract API server CA from the harikube secret and write to a temp file
-          if kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.ca\.crt}' 2>/dev/null | grep -q .; then
-            kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.ca\.crt}' | base64 -d >"$CA_FILE"
-          elif kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.tls\.crt}' 2>/dev/null | grep -q .; then
-            kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.tls\.crt}' | base64 -d >"$CA_FILE"
+          # Extract the control-plane CA (server-ca.crt) that the shared apiserver.crt chains to
+          if kubectl -n harikube get secret harikube-certs -o jsonpath='{.data.server-ca\.crt}' 2>/dev/null | grep -q .; then
+            kubectl -n harikube get secret harikube-certs -o jsonpath='{.data.server-ca\.crt}' | base64 -d >"$CA_FILE"
           else
-            echo "failed to extract api-server CA from secret harikube-api-server-crt" >&2
+            echo "failed to extract server-ca.crt from secret harikube-certs" >&2
             kill $PF_PID || true
             exit 1
           fi
@@ -70,19 +68,17 @@ spec:
 
           # Forward the apiServer pod port 8443 to a local port
           LOCAL_PORT=18443
-          SAN_HOST=harikube-api-server-svc
+          SAN_HOST=harikube
           kubectl -n harikube port-forward "pod/$POD" ${LOCAL_PORT}:8443 >/tmp/port-forward-cm.log 2>&1 &
           PF_PID=$!
           CA_FILE="$(mktemp)"
           trap 'rm -f "$CA_FILE"; kill $PF_PID 2>/dev/null || true' EXIT
 
-          # Extract API server CA from the harikube secret and write to a temp file
-          if kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.ca\.crt}' 2>/dev/null | grep -q .; then
-            kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.ca\.crt}' | base64 -d >"$CA_FILE"
-          elif kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.tls\.crt}' 2>/dev/null | grep -q .; then
-            kubectl -n harikube get secret harikube-api-server-crt -o jsonpath='{.data.tls\.crt}' | base64 -d >"$CA_FILE"
+          # Extract the control-plane CA (server-ca.crt) that the shared apiserver.crt chains to
+          if kubectl -n harikube get secret harikube-certs -o jsonpath='{.data.server-ca\.crt}' 2>/dev/null | grep -q .; then
+            kubectl -n harikube get secret harikube-certs -o jsonpath='{.data.server-ca\.crt}' | base64 -d >"$CA_FILE"
           else
-            echo "failed to extract api-server CA from secret harikube-api-server-crt" >&2
+            echo "failed to extract server-ca.crt from secret harikube-certs" >&2
             kill $PF_PID || true
             exit 1
           fi

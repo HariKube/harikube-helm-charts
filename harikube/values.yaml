@@ -495,8 +495,8 @@ apiServer:
   - --service-account-issuer=https://kubernetes.default.svc.cluster.local
   - --service-account-key-file=/data/pki/sa.pub
   - --service-account-signing-key-file=/data/pki/sa.key
-  - --tls-cert-file=/etc/harikube-api-server-crt/tls.crt
-  - --tls-private-key-file=/etc/harikube-api-server-crt/tls.key
+  - --tls-cert-file=/data/pki/apiserver.crt
+  - --tls-private-key-file=/data/pki/apiserver.key
   - --profiling=false
   - --advertise-address=127.0.0.1
   - --endpoint-reconciler-type=none
@@ -558,17 +558,6 @@ apiServer:
       - key: tls.key
         path: tls.key
       secretName: harikube-middleware-crt
-  - name: harikube-api-server-crt
-    secret:
-      defaultMode: 420
-      items:
-      - key: ca.crt
-        path: ca.crt
-      - key: tls.crt
-        path: tls.crt
-      - key: tls.key
-        path: tls.key
-      secretName: harikube-api-server-crt
   - emptyDir: {}
     name: tmp
   volumeMounts:
@@ -576,9 +565,6 @@ apiServer:
     name: data
   - mountPath: /etc/kubernetes/pki/etcd
     name: etcd-certs
-    readOnly: true
-  - mountPath: /etc/harikube-api-server-crt
-    name: harikube-api-server-crt
     readOnly: true
   - mountPath: /tmp
     name: tmp
