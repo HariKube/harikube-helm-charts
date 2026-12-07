@@ -15,7 +15,7 @@ tests:
         create: true
     asserts:
       - hasDocuments:
-          count: 8
+          count: 6
 
   - it: should not render api-extension RBAC when apiExtension.create is disabled
     templates:

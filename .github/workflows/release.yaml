@@ -99,6 +99,16 @@ jobs:
             --set middleware.monitoring.create=true
             ```
 
+            #### Kafka streams (ingress/egress)
+
+            Kine supports consuming state changes from a Kafka topic (ingress) and publishing every backend change to a Kafka topic (egress). Both streams are configured from `values.yaml` and stored in the `harikube-middleware-kafka-streams-secret` Secret, which is mounted into the middleware pod at `/etc/harikube/kafka-streams/`.
+
+            > 🔒 Never put SASL passwords into `values.yaml`. Use `password_env` (or `password_file`) in the stream config and provide the secret values via the middleware container environment, e.g. `--set-json 'middleware.env=[{"name":"KAFKA_INGRESS_SASL_PASSWORD","valueFrom":{"secretKeyRef":{"name":"my-kafka-secret","key":"password"}}}]'`.
+
+            See the full annotated ingress and egress configuration examples in [`values.yaml`](https://github.com/HariKube/harikube-helm-charts/blob/${{ steps.extract_branch.outputs.branch }}/harikube/values.yaml) under `middleware.kafka`.
+
+            When `middleware.kafka.ingress.config` is set the chart sets `KAFKA_INGRESS_FILE=/etc/harikube/kafka-streams/ingress.yaml`; when `middleware.kafka.egress.config` is set it sets `KAFKA_EGRESS_FILE=/etc/harikube/kafka-streams/egress.yaml`. Each stream can be enabled independently.
+
             - You can enable the MutatingAdmissionPolicy to label non core resources with skip-controller-manager-metadata-caching.
 
             ```bash

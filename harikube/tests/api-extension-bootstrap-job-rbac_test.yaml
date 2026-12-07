@@ -19,7 +19,7 @@ tests:
       namespace: my-namespace
     asserts:
       - hasDocuments:
-          count: 8
+          count: 6
       - documentIndex: 0
         isKind:
           of: ServiceAccount

@@ -43,7 +43,7 @@ middleware:
     create: false
   image:
     pullPolicy: IfNotPresent
-    tag: dev-v0.16.4-3
+    tag: dev-v0.16.4-4
   env:
   - name: ENABLE_TELEMETRY_PUSH
     value: "false"
@@ -192,6 +192,165 @@ middleware:
     resources:
       requests:
         storage: 5Gi
+  # Kafka ingress/egress stream configuration for kine.
+  #
+  # Ingress: kine consumes messages with keys "<registry key>#<operation>"
+  # (create|update|delete) from Kafka and applies dry-run-validated Kubernetes
+  # objects to the backend. Egress: every change applied to the kine backend
+  # (create/update with the object value, delete with only the key) is
+  # published to Kafka.
+  #
+  # When `config` is set, the chart stores it in the
+  # `harikube-middleware-kafka-streams-secret` Secret, mounts it at
+  # /etc/harikube/kafka-streams/<ingress|egress>.yaml and sets the matching
+  # KAFKA_INGRESS_FILE / KAFKA_EGRESS_FILE environment variable.
+  #
+  # Do NOT put SASL passwords in the config; use `password_env` (or
+  # `password_file`) and provide the value via `middleware.env`, e.g.:
+  #   env:
+  #   - name: KAFKA_INGRESS_SASL_PASSWORD
+  #     valueFrom:
+  #       secretKeyRef:
+  #         name: my-kafka-secret
+  #         key: ingress-password
+  kafka:
+    # Inbound (ingress) stream configuration (full kafka-ingress.yaml content).
+    ingress:
+      config: ""
+      # config: |
+      #   # Required: list of Kafka bootstrap brokers.
+      #   brokers:
+      #     - kafka-1.example.com:9092
+      #     - kafka-2.example.com:9092
+      #
+      #   # Consumer group. Use one of topic or group_topics (mutually exclusive).
+      #   group_id: kine-ingress
+      #   topic: kine-events
+      #   # group_topics:
+      #   #   - kine-events-a
+      #   #   - kine-events-b
+      #   # partition: 0          # only valid together with a single topic
+      #
+      #   # Number of concurrent reader goroutines. Defaults to 1 (preserves ordering).
+      #   readers: 4
+      #
+      #   # Fetch tuning. Durations accept Go duration strings ("500ms", "10s", "1m");
+      #   # bare integers are interpreted as milliseconds.
+      #   min_bytes: 10240          # default 10e3
+      #   max_bytes: 16777216       # default 16e6
+      #   max_wait: 500ms
+      #   commit_interval: 1s
+      #   heartbeat_interval: 3s
+      #   session_timeout: 10s
+      #   rebalance_timeout: 30s
+      #   read_backoff_min: 100ms
+      #   read_backoff_max: 5s
+      #   start_offset: -1          # -1 = newest (last), -2 = oldest (first)
+      #   max_attempts: 3
+      #   # watch_partition_changes: false
+      #   # offset_out_of_range_error: false
+      #
+      #   # Processing timeouts (defaults: dry_run 10s, backend_op 30s, commit 10s).
+      #   timeouts:
+      #     dry_run: 10s        # Kubernetes dry-run validation budget
+      #     backend_op: 30s     # kine backend create/update/delete budget
+      #     commit: 10s         # Kafka offset commit budget
+      #
+      #   # Transport security for this stream. Omit the whole section for PLAINTEXT.
+      #   # If the section is omitted entirely, the legacy KAFKA_PROTOCOL/KAFKA_TLS_*/
+      #   # KAFKA_SASL_* environment variables are honoured instead.
+      #   security:
+      #     protocol: SASL_SSL      # PLAINTEXT | SSL | SASL_SSL | SASL_PLAINTEXT
+      #     tls:
+      #       ca_file: /etc/kafka/ca.pem
+      #       # cert_file: /etc/kafka/client.pem   # mTLS client certificate
+      #       # key_file: /etc/kafka/client-key.pem
+      #       insecure_skip_verify: false
+      #     sasl:
+      #       mechanism: SCRAM-SHA-512        # PLAIN | SCRAM-SHA-256 | SCRAM-SHA-512
+      #       username: kine-ingress
+      #       # Do NOT put passwords in this file; use one of:
+      #       password_env: KAFKA_INGRESS_SASL_PASSWORD   # read from environment variable
+      #       # password_file: /run/secrets/kafka-ingress-password
+      #
+      #   # Dead-letter queue: messages that fail validation or backend application are
+      #   # forwarded here. The DLQ topic must differ from the source topic.
+      #   dlq:
+      #     brokers:
+      #       - kafka-1.example.com:9092
+      #     topic: kine-ingress-dlq
+      #     required_acks: -1       # -1 = wait for all in-sync replicas
+      #     security:
+      #       protocol: SASL_SSL
+      #       tls:
+      #         ca_file: /etc/kafka/ca.pem
+      #       sasl:
+      #         mechanism: SCRAM-SHA-512
+      #         username: kine-ingress
+      #         password_env: KAFKA_INGRESS_SASL_PASSWORD
+
+    # Outbound (egress) stream configuration (full kafka-egress.yaml content).
+    egress:
+      config: ""
+      # config: |
+      #   # Required: list of Kafka bootstrap brokers.
+      #   brokers:
+      #     - kafka-1.example.com:9092
+      #     - kafka-2.example.com:9092
+      #
+      #   # Required: topic to publish change events to.
+      #   topic: kine-changes
+      #
+      #   # Producer tuning. Durations accept Go duration strings ("100ms", "10s");
+      #   # bare integers are interpreted as milliseconds.
+      #   required_acks: -1          # 0 = none, 1 = leader, -1 = all in-sync replicas
+      #   async: false               # fire-and-forget writes; leave false in production
+      #   batch_size: 100
+      #   batch_bytes: 1048576
+      #   batch_timeout: 100ms
+      #   read_timeout: 10s
+      #   write_timeout: 10s
+      #   max_attempts: 3            # per-write kafka-go attempts
+      #   compression: snappy        # none | gzip | snappy | lz4 | zstd
+      #   allow_auto_topic_creation: false
+      #
+      #   # Application-level retry with exponential backoff, on top of max_attempts.
+      #   retry:
+      #     max_attempts: 5
+      #     backoff_min: 200ms
+      #     backoff_max: 10s
+      #
+      #   # Transport security for this stream. Omit the whole section for PLAINTEXT
+      #   # (or to fall back to the legacy KAFKA_* environment variables).
+      #   security:
+      #     protocol: SASL_SSL       # PLAINTEXT | SSL | SASL_SSL | SASL_PLAINTEXT
+      #     tls:
+      #       ca_file: /etc/kafka/ca.pem
+      #       # cert_file: /etc/kafka/client.pem   # mTLS client certificate
+      #       # key_file: /etc/kafka/client-key.pem
+      #       insecure_skip_verify: false
+      #     sasl:
+      #       mechanism: SCRAM-SHA-512         # PLAIN | SCRAM-SHA-256 | SCRAM-SHA-512
+      #       username: kine-egress
+      #       # Do NOT put passwords in this file; use one of:
+      #       password_env: KAFKA_EGRESS_SASL_PASSWORD   # read from environment variable
+      #       # password_file: /run/secrets/kafka-egress-password
+      #
+      #   # Dead-letter queue for change events that cannot be published after all
+      #   # retries. The DLQ topic must differ from the egress topic.
+      #   dlq:
+      #     brokers:
+      #       - kafka-1.example.com:9092
+      #     topic: kine-egress-dlq
+      #     required_acks: -1
+      #     security:
+      #       protocol: SASL_SSL
+      #       tls:
+      #         ca_file: /etc/kafka/ca.pem
+      #       sasl:
+      #         mechanism: SCRAM-SHA-512
+      #         username: kine-egress
+      #         password_env: KAFKA_EGRESS_SASL_PASSWORD
 
 operator:
   # Specifies whether the operator should be created

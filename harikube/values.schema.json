@@ -38,6 +38,23 @@
             "skipVerify": { "type": "boolean" }
           }
         },
+        "kafka": {
+          "type": "object",
+          "properties": {
+            "ingress": {
+              "type": "object",
+              "properties": {
+                "config": { "type": "string" }
+              }
+            },
+            "egress": {
+              "type": "object",
+              "properties": {
+                "config": { "type": "string" }
+              }
+            }
+          }
+        },
         "args": {
           "type": "array",
           "items": { "type": "string" }

@@ -53,8 +53,16 @@ spec:
         image: "quay.io/harikube/harikube:{{ .Values.middleware.image.tag }}"
         {{- end }}
         imagePullPolicy: {{ .Values.middleware.image.pullPolicy }}
-        {{- with .Values.middleware.env }}
         env:
+        {{- if .Values.middleware.kafka.ingress.config }}
+        - name: KAFKA_INGRESS_FILE
+          value: /etc/harikube/kafka-streams/ingress.yaml
+        {{- end }}
+        {{- if .Values.middleware.kafka.egress.config }}
+        - name: KAFKA_EGRESS_FILE
+          value: /etc/harikube/kafka-streams/egress.yaml
+        {{- end }}
+        {{- with .Values.middleware.env }}
           {{- toYaml . | nindent 8 }}
         {{- end }}
         args:
@@ -74,6 +82,11 @@ spec:
         volumeMounts:
         {{- with .Values.middleware.volumeMounts }}
           {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if or .Values.middleware.kafka.ingress.config .Values.middleware.kafka.egress.config }}
+        - name: harikube-kafka-streams
+          mountPath: /etc/harikube/kafka-streams
+          readOnly: true
         {{- end }}
         {{- if .Values.middleware.endPoint.caPEM }}
         - name: harikube-endpoint-tls
@@ -96,6 +109,11 @@ spec:
       volumes:
       {{- with .Values.middleware.volumes }}
         {{- toYaml . | nindent 6 }}
+      {{- end }}
+      {{- if or .Values.middleware.kafka.ingress.config .Values.middleware.kafka.egress.config }}
+      - name: harikube-kafka-streams
+        secret:
+          secretName: harikube-middleware-kafka-streams-secret
       {{- end }}
       {{- if .Values.middleware.endPoint.caPEM }}
       - name: harikube-endpoint-tls
