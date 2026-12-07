@@ -28,7 +28,7 @@ tests:
           value: serverless-kube-watch-trigger-controller-manager
       - contains:
           path: spec.template.spec.containers[0].args
-          content: "--enable-leader-election"
+          content: "--enable-leader-election=true"
           count: 1
       - contains:
           path: spec.template.spec.containers[0].env
