@@ -64,21 +64,9 @@ spec:
         volumeMounts:
           {{- toYaml . | nindent 10 }}
         {{- end }}
-        {{- $args := list }}
-        {{- with .Values.serverlessKubeWatchTrigger.args }}
-        {{- range . }}
-          {{- if not (or (hasPrefix . "--leader-elect") (eq . "--leader-elect") (hasPrefix . "--enable-leader-election") (eq . "--enable-leader-election")) }}
-            {{- $args = append $args . }}
-          {{- end }}
-        {{- end }}
-        {{- end }}
-        {{- if .Values.serverlessKubeWatchTrigger.leaderElection.enabled }}
-          {{- $args = append $args "--enable-leader-election" }}
-        {{- else }}
-          {{- $args = append $args "--enable-leader-election=false" }}
-        {{- end }}
         args:
-          {{- toYaml $args | nindent 10 }}
+          --enable-leader-election={{ .Values.serverlessKubeWatchTrigger.leaderElection.enabled }}
+          {{- toYaml .Values.serverlessKubeWatchTrigger.args | nindent 10 }}
         livenessProbe:
           {{- toYaml .Values.serverlessKubeWatchTrigger.livenessProbe | nindent 10 }}
         readinessProbe:

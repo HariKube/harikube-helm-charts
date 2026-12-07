@@ -218,8 +218,7 @@ helm install harikube oci://quay.io/harikube/harikube \
 - **Serverless Kube Watch Trigger**:
   - `serverlessKubeWatchTrigger.create: true` - Enable/disable the extension
   - `serverlessKubeWatchTrigger.replicaCount: 1` - Number of controller replicas
-  - `serverlessKubeWatchTrigger.args` - Controller flags:
-    - `--leader-elect` - Enable leader election for HA deployments
+  - `serverlessKubeWatchTrigger.leaderElection.enabled: false` - Leader election flag
 
 **Step 4: Verify Deployment**
 

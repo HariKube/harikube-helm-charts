@@ -24,10 +24,9 @@ apiExtension:
   image:
     repository: quay.io/harikube/api-extension
     pullPolicy: IfNotPresent
-    tag: rc-v1.0.0-5
+    tag: rc-v1.0.0-6
   args:
   - --metrics-bind-address=:8443
-  - --leader-elect=false
   - --health-probe-bind-address=:8081
   - --harikube-skip-verify=false
   - --core-resources=$(CORE_RESOURCES)
@@ -129,9 +128,8 @@ serverlessKubeWatchTrigger:
   image:
     repository: quay.io/harikube/serverless-kube-watch-trigger
     pullPolicy: IfNotPresent
-    tag: rc-v1.0.0-13
+    tag: rc-v1.0.0-14
   args:
-  - --enable-leader-election=true
   - --health-probe-bind-address=:8081
   podAnnotations: {}
   podLabels: {}
