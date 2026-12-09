@@ -24,6 +24,12 @@
         "monitoring": { "$ref": "#/definitions/componentMonitoring" },
         "networkPolicy": { "$ref": "#/definitions/componentNetworkPolicy" },
         "image": { "$ref": "#/definitions/containerImage" },
+        "telemetry": {
+          "type": "object",
+          "properties": {
+            "push": { "type": "boolean" }
+          }
+        },
         "env": {
           "type": "array",
           "items": { "$ref": "#/definitions/envVar" }

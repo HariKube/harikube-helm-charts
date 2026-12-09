@@ -129,6 +129,15 @@ kubectl wait -n harikube --for=jsonpath='{.status.readyReplicas}'=1 statefulset/
 --set middleware.monitoring.create=true
 ```
 
+#### Telemetry
+
+The middleware can push anonymous usage telemetry in the background. Telemetry push is **disabled by default** and can be controlled with a dedicated value:
+
+```bash
+--set middleware.telemetry.push=true   # opt in to telemetry push
+--set middleware.telemetry.push=false  # opt out (default)
+```
+
 #### Kafka streams (ingress/egress)
 
 Kine supports consuming state changes from a Kafka topic (ingress) and publishing every backend change to a Kafka topic (egress). Both streams are configured from `values.yaml` and stored in the `harikube-middleware-kafka-streams-secret` Secret, which is mounted into the middleware pod at `/etc/harikube/kafka-streams/`.

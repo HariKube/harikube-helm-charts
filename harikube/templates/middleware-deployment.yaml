@@ -62,6 +62,8 @@ spec:
         - name: KAFKA_EGRESS_FILE
           value: /etc/harikube/kafka-streams/egress.yaml
         {{- end }}
+        - name: ENABLE_TELEMETRY_PUSH
+          value: {{ .Values.middleware.telemetry.push | quote }}
         {{- with .Values.middleware.env }}
           {{- toYaml . | nindent 8 }}
         {{- end }}

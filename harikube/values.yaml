@@ -44,9 +44,14 @@ middleware:
   image:
     pullPolicy: IfNotPresent
     tag: dev-v0.16.4-4
+  telemetry:
+    # Specifies whether the middleware should push anonymous usage telemetry.
+    # When enabled, telemetry data is pushed periodically in the background.
+    # Set to false to opt out of telemetry push.
+    push: false
   env:
-  - name: ENABLE_TELEMETRY_PUSH
-    value: "false"
+  - name: KINE_DISTRIBUTED_TRANSACTIONS
+    value: "true"
   - name: TOPOLOGY_CONFIG
     value: secret://harikube/topology-config
   - name: LICENSE_KEY_FILE
